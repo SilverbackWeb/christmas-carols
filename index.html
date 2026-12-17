@@ -53,7 +53,7 @@ function show() {
   if (s) {
     $('title').textContent = s.title;
     $('capo').textContent = s.capo || ''; $('capo').hidden = !s.capo;
-    $('sheet').replaceChildren(...s.blocks.map(verse));
+    $('sheet').replaceChildren(...inOrder(s).map(verse));
     $('prev').disabled = cur === 0; $('next').disabled = cur === SONGS.length - 1;
   }
   scrollTo(0, 0);
@@ -123,6 +123,23 @@ function addVerses(file) {
     else lines.push(t);
   }
   flush();
+}
+// Write the chorus out after every verse, so singers only ever scroll down.
+function inOrder(s) {
+  const text = l => l.map(x => x[1]).join('');
+  const isCall = l => text(l).startsWith('>>');
+  let chorus = s.blocks.find(b => /^chorus/i.test(text(b[0])));
+  const top = s.id === 'mountain';   // its chorus is printed first, without a heading
+  if (top) chorus = [[['', 'Chorus']], ...s.blocks[0]];
+  const out = [];
+  s.blocks.forEach((b, n) => {
+    const block = b.filter(l => !isCall(l));
+    out.push(top && n === 0 ? chorus : block);
+    const wants = top ? n > 0 : b.some(isCall);
+    const next = s.blocks[n + 1];
+    if (wants && chorus && !(next && /^chorus/i.test(text(next[0])))) out.push(chorus);
+  });
+  return out;
 }
 let size = 25;
 function resize(n) { size = Math.max(19, Math.min(40, n)); document.documentElement.style.setProperty('--size', size + 'px'); try { localStorage.size = size } catch (e) {} }
