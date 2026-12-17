@@ -23,6 +23,7 @@ h2{font:700 27px/1.2 Georgia,serif;color:var(--gold);margin:22px 0 14px;text-ali
 .p{display:inline-block;vertical-align:bottom;white-space:pre}
 .p b{display:block;font-size:.78em;line-height:1.3;color:var(--gold);min-height:1.3em;padding-right:.35em}
 .p span{display:block;min-height:1.25em}
+#capo{margin:-6px 0 16px;text-align:center;font-weight:700;font-size:var(--size);color:var(--gold)}
 .label{font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin:0 0 .2em}
 .chorus{border-left:4px solid var(--red);padding-left:12px}
 body.day{--bg:#fffdf7;--card:#f1ead8;--ink:#14110b;--gold:#8a5a00}
@@ -35,7 +36,7 @@ nav button:disabled{opacity:.35}
 <body>
 <main>
 <section id="home"><h1>Christmas Carols</h1><p class="sub">Tap a song and sing along</p><div id="list"></div></section>
-<section id="view" hidden><h2 id="title"></h2><div class="sheet" id="sheet"></div></section>
+<section id="view" hidden><h2 id="title"></h2><p id="capo" hidden></p><div class="sheet" id="sheet"></div></section>
 </main>
 <nav id="bar" hidden>
 <button id="prev" aria-label="Previous song">‹</button><button id="all">Songs</button><button id="smaller" aria-label="Smaller print">A−</button><button id="bigger" aria-label="Bigger print">A+</button><button id="mode">Day</button><button id="next" aria-label="Next song">›</button>
@@ -51,6 +52,7 @@ function show() {
   $('home').hidden = !!s; $('view').hidden = !s; $('bar').hidden = !s;
   if (s) {
     $('title').textContent = s.title;
+    $('capo').textContent = s.capo || ''; $('capo').hidden = !s.capo;
     $('sheet').replaceChildren(...s.blocks.map(verse));
     $('prev').disabled = cur === 0; $('next').disabled = cur === SONGS.length - 1;
   }
