@@ -53,7 +53,7 @@ function show() {
   if (s) {
     $('title').textContent = s.title;
     $('capo').textContent = s.capo || ''; $('capo').hidden = !s.capo;
-    $('sheet').replaceChildren(...inOrder(s).map(verse));
+    $('sheet').textContent = ''; $('sheet').append(...inOrder(s).map(verse));
     $('prev').disabled = cur === 0; $('next').disabled = cur === SONGS.length - 1;
   }
   scrollTo(0, 0);
