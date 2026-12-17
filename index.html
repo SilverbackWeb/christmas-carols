@@ -60,7 +60,7 @@ $('prev').onclick = () => location.hash = SONGS[cur - 1].id;
 $('next').onclick = () => location.hash = SONGS[cur + 1].id;
 $('all').onclick = () => location.hash = '';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const LABEL = /^(verse \d|chorus:?|>>.*)$/i;
+const LABEL = /^(verse \d|chorus:?|chords for \w+|>>.*)$/i;
 function verse(lines) {
   const box = el('div', 'verse');
   const plain = l => l.map(s => s[1]).join('');
@@ -105,9 +105,10 @@ function addVerses(file) {
   let song = null, lines = [];
   const flush = () => {
     if (song && lines.length) {
-      const model = (PATTERN[song.id] || [0]).flatMap(i => song.blocks[i]).filter(l => !LABEL.test(l.map(x => x[1]).join('')));
+      const model = song.model || (PATTERN[song.id] || [0]).flatMap(i => song.blocks[i]).filter(l => !LABEL.test(l.map(x => x[1]).join('')));
       const block = lines.map((t, i) => chordLine(t, model[i % model.length]));
       if (CHORUS.includes(song.id)) block.push([['', '>>CHORUS']]);
+      if (song.model && !song.filled) { song.blocks = []; song.filled = true; }
       song.blocks.push(block);
     }
     lines = [];

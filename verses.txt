@@ -24,4 +24,8 @@
 
 ## Hark! The Herald Angels Sing
 
+// O Holy Night: paste 11 lines per verse, one per sung phrase
+// (4 opening lines, 2 lines that lead into the chorus, then 5 chorus lines).
+## O Holy Night
+
 ## Silent Night
