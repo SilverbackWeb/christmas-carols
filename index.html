@@ -62,7 +62,7 @@ $('prev').onclick = () => location.hash = SONGS[cur - 1].id;
 $('next').onclick = () => location.hash = SONGS[cur + 1].id;
 $('all').onclick = () => location.hash = '';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const LABEL = /^(verse \d|chorus:?|intro.*|>>.*)$/i;
+const LABEL = /^(verse \d.*|chorus:?|intro.*|>>.*)$/i;
 function verse(lines) {
   const box = el('div', 'verse');
   const plain = l => l.map(s => s[1]).join('');
