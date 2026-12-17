@@ -1,0 +1,27 @@
+// EXTRA VERSES
+// Paste each verse under its song name (the lines starting with ##).
+// Keep one sung line per line, in the same order as verse 1.
+// Leave a blank line between verses. Chords are added for you.
+// Lines starting with // are ignored.
+
+## Angels We Have Heard on High
+
+## Joy to the World
+
+## O Come, All Ye Faithful
+
+## O Come, O Come, Emmanuel
+
+## The First Noel
+
+## We Three Kings
+
+## What Child Is This
+
+## Away in a Manger
+
+## Go Tell It on the Mountain
+
+## Hark! The Herald Angels Sing
+
+## Silent Night

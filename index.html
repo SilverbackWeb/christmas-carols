@@ -82,6 +82,45 @@ function verse(lines) {
   }
   return box;
 }
+// Extra verses: pasted into verses.txt, chorded from each song's first verse.
+const PATTERN = { mountain: [1], child: [0, 1] };   // which printed blocks make up one verse
+const CHORUS = ['angels', 'faithful', 'emmanuel', 'noel', 'kings', 'mountain', 'hark'];
+function chordLine(text, model) {
+  let total = 0; const marks = [];
+  for (const [chord, words] of model) { if (chord) marks.push([chord, total]); total += words.length; }
+  const starts = [...text.matchAll(/\S+/g)].map(m => m.index);
+  const cuts = [];
+  for (const [chord, at] of marks) {
+    const want = total ? at / total * text.length : 0;
+    const free = starts.filter(i => !cuts.length || i > cuts[cuts.length - 1][1]);
+    if (!free.length) { cuts.push([chord, text.length]); continue; }
+    cuts.push([chord, free.reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a)]);
+  }
+  if (!cuts.length) return [['', text]];
+  const out = cuts[0][1] > 0 ? [['', text.slice(0, cuts[0][1])]] : [];
+  cuts.forEach(([chord, i], n) => out.push([chord, text.slice(i, n + 1 < cuts.length ? cuts[n + 1][1] : text.length)]));
+  return out;
+}
+function addVerses(file) {
+  let song = null, lines = [];
+  const flush = () => {
+    if (song && lines.length) {
+      const model = (PATTERN[song.id] || [0]).flatMap(i => song.blocks[i]).filter(l => !LABEL.test(l.map(x => x[1]).join('')));
+      const block = lines.map((t, i) => chordLine(t, model[i % model.length]));
+      if (CHORUS.includes(song.id)) block.push([['', '>>CHORUS']]);
+      song.blocks.push(block);
+    }
+    lines = [];
+  };
+  for (const raw of file.split('\n')) {
+    const t = raw.trim();
+    if (t.startsWith('//')) continue;
+    if (t.startsWith('##')) { flush(); song = SONGS.find(s => s.title === t.slice(2).trim()); }
+    else if (!t) flush();
+    else lines.push(t);
+  }
+  flush();
+}
 let size = 25;
 function resize(n) { size = Math.max(19, Math.min(40, n)); document.documentElement.style.setProperty('--size', size + 'px'); try { localStorage.size = size } catch (e) {} }
 $('smaller').onclick = () => resize(size - 3);
@@ -94,6 +133,7 @@ day(saved); resize(size);
 async function awake() { try { if (document.visibilityState === 'visible' && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen') } catch (e) {} }
 addEventListener('click', awake); document.addEventListener('visibilitychange', awake);
 addEventListener('hashchange', show); show(); awake();
+fetch('verses.txt', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => { addVerses(t); show(); }).catch(() => {});
 </script>
 </body>
 </html>
