@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1f17">
+<meta name="robots" content="noindex">
+<title>Christmas Carols</title>
+<style>
+:root{--bg:#0d1f17;--card:#16321f;--ink:#f6f1e4;--gold:#f0c14b;--red:#b3262e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(90px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+h1{font:700 34px/1.2 Georgia,serif;text-align:center;color:var(--gold);margin:28px 0 4px}
+p.sub{text-align:center;margin:0 0 20px;opacity:.75}
+a.song{display:block;background:var(--card);color:var(--ink);text-decoration:none;padding:17px 18px;margin:10px 0;border-radius:14px;font-size:21px;border-left:5px solid var(--red)}
+h2{font:700 27px/1.2 Georgia,serif;color:var(--gold);margin:22px 0 14px;text-align:center}
+:root{--size:25px}
+.sheet{font-size:var(--size);line-height:1.25}
+.verse{margin:0 0 1.2em}
+.line{margin:0 0 .25em}
+.word{display:inline-block;white-space:nowrap;vertical-align:bottom}
+.p{display:inline-block;vertical-align:bottom;white-space:pre}
+.p b{display:block;font-size:.78em;line-height:1.3;color:var(--gold);min-height:1.3em;padding-right:.35em}
+.p span{display:block;min-height:1.25em}
+.label{font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin:0 0 .2em}
+.chorus{border-left:4px solid var(--red);padding-left:12px}
+body.day{--bg:#fffdf7;--card:#f1ead8;--ink:#14110b;--gold:#8a5a00}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;background:var(--bg);border-top:1px solid #ffffff22;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:130px;font:600 17px system-ui;color:var(--ink);background:var(--card);border:0;border-radius:12px;padding:14px 2px}
+nav button:disabled{opacity:.35}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="home"><h1>Christmas Carols</h1><p class="sub">Tap a song and sing along</p><div id="list"></div></section>
+<section id="view" hidden><h2 id="title"></h2><div class="sheet" id="sheet"></div></section>
+</main>
+<nav id="bar" hidden>
+<button id="prev" aria-label="Previous song">‹</button><button id="all">Songs</button><button id="smaller" aria-label="Smaller print">A−</button><button id="bigger" aria-label="Bigger print">A+</button><button id="mode">Day</button><button id="next" aria-label="Next song">›</button>
+</nav>
+<script src="songs.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let cur = -1, lock = null;
+SONGS.forEach(s => { const a = document.createElement('a'); a.className = 'song'; a.href = '#' + s.id; a.textContent = s.title; $('list').append(a); });
+function show() {
+  cur = SONGS.findIndex(s => '#' + s.id === location.hash);
+  const s = SONGS[cur];
+  $('home').hidden = !!s; $('view').hidden = !s; $('bar').hidden = !s;
+  if (s) {
+    $('title').textContent = s.title;
+    $('sheet').replaceChildren(...s.blocks.map(verse));
+    $('prev').disabled = cur === 0; $('next').disabled = cur === SONGS.length - 1;
+  }
+  scrollTo(0, 0);
+}
+$('prev').onclick = () => location.hash = SONGS[cur - 1].id;
+$('next').onclick = () => location.hash = SONGS[cur + 1].id;
+$('all').onclick = () => location.hash = '';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const LABEL = /^(verse \d|chorus:?|>>.*)$/i;
+function verse(lines) {
+  const box = el('div', 'verse');
+  const plain = l => l.map(s => s[1]).join('');
+  if (/^chorus/i.test(plain(lines[0]))) box.classList.add('chorus');
+  for (const line of lines) {
+    const t = plain(line);
+    if (LABEL.test(t)) { box.append(el('div', 'label', t.startsWith('>>') ? 'Then sing the chorus' : t.replace(':', ''))); continue; }
+    const row = el('div', 'line'); let word = null;
+    for (const [chord, text] of line) {
+      let c = chord;
+      for (const bit of (text || '\u00a0').split(/( +)/)) {
+        if (!bit) continue;
+        if (/^ +$/.test(bit)) { word = null; row.append(' '); continue; }
+        if (!word) row.append(word = el('span', 'word'));
+        const p = el('span', 'p'); p.append(el('b', '', c), el('span', '', bit)); word.append(p); c = '';
+      }
+    }
+    box.append(row);
+  }
+  return box;
+}
+let size = 25;
+function resize(n) { size = Math.max(19, Math.min(40, n)); document.documentElement.style.setProperty('--size', size + 'px'); try { localStorage.size = size } catch (e) {} }
+$('smaller').onclick = () => resize(size - 3);
+$('bigger').onclick = () => resize(size + 3);
+function day(on) { document.body.classList.toggle('day', on); $('mode').textContent = on ? 'Night' : 'Day'; try { localStorage.day = on ? '1' : '' } catch (e) {} }
+$('mode').onclick = () => day(!document.body.classList.contains('day'));
+let saved = false; try { saved = !!localStorage.day; size = +localStorage.size || 25 } catch (e) {}
+day(saved); resize(size);
+// keep the screen on while singing, where the phone allows it
+async function awake() { try { if (document.visibilityState === 'visible' && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen') } catch (e) {} }
+addEventListener('click', awake); document.addEventListener('visibilitychange', awake);
+addEventListener('hashchange', show); show(); awake();
+</script>
+</body>
+</html>
